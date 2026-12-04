@@ -1,0 +1,4 @@
+node_modules/
+entradas.db
+entradas.db-journal
+*.log
