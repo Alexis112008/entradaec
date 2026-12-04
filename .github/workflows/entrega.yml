@@ -1,0 +1,44 @@
+name: EntradaEC
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Run npm test
+        run: npm test
+
+  entrega:
+    needs: pruebas
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Preparar el paquete
+        run: |
+          mkdir paquete
+          cp -r public package.json server.js tienda.js tienda.test.js README.md paquete/
+
+      - name: Publicar el artefacto entradaec
+        uses: actions/upload-artifact@v5
+        with:
+          name: entradaec
+          path: paquete/
+          retention-days: 30
